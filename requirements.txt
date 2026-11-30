@@ -59,7 +59,7 @@ safetensors==0.7.0
 scikit-learn==1.6.1
 scipy==1.13.1
 six==1.17.0
-soundfile==0.13.1
+soundfile==0.12.1
 soxr==1.1.0
 sympy==1.14.0
 threadpoolctl==3.7.0

@@ -1,0 +1,56 @@
+# Release checkpoints for the backbones in Tables 10–29.
+backbones:
+  10: [wav2vec2-base, facebook/wav2vec2-base]
+  11: [wav2vec2-base-vox, facebook/wav2vec2-base-10k-voxpopuli]
+  12: [hubert-base, facebook/hubert-base-ls960]
+  13: [unispeech-sat-base, microsoft/unispeech-sat-base]
+  14: [unispeech-sat-base-plus, microsoft/unispeech-sat-base-plus]
+  15: [wavlm-base, microsoft/wavlm-base]
+  16: [wavlm-base-plus, microsoft/wavlm-base-plus]
+  17: [mhubert-147, utter-project/mHuBERT-147]
+  18: [wav2vec2-large, facebook/wav2vec2-large]
+  19: [wav2vec2-large-vox, facebook/wav2vec2-large-10k-voxpopuli]
+  20: [hubert-large, facebook/hubert-large-ll60k]
+  21: [unispeech-sat-large, microsoft/unispeech-sat-large]
+  22: [wavlm-large, microsoft/wavlm-large]
+  23: [xlsr53-300m, facebook/wav2vec2-large-xlsr-53]
+  24: [xlsr128-300m, facebook/wav2vec2-xls-r-300m]
+  25: [mms-300m, facebook/mms-300m]
+  26: [omnilingual-300m, aadel4/omniASR-W2V-300M]
+  27: [xlsr128-1b, facebook/wav2vec2-xls-r-1b]
+  28: [mms-1b, facebook/mms-1b]
+  29: [omnilingual-1b, aadel4/omniASR-W2V-1B]
+
+# Rows specify [supervision, rho, k, training corpus], all on backbone 24.
+# Use integer table references to include the runs from another table.
+tables:
+  1: [24]
+  2: &static_weights
+    - [aligned, 1, 0.05, 19la]
+    - [aligned, 1.5, 0.05, 19la]
+    - [aligned, 2, 0.05, 19la]
+  3:
+    - [pls, 1.5, 0.05, 19la]
+  4:
+    - [standard, 1, 0.05, 19la]
+    - 3
+  8:
+    - [aligned, 1, 0.05, 19la]
+    - [aligned, 1, 0.05, 25df]
+    - [aligned, 1, 0.05, sc]
+    - [aligned, 1, 0.05, speechfake]
+  9: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+  30:
+    - [pls, 1.5, 0.01, 19la]
+    - [pls, 1.5, 0.03, 19la]
+    - 3
+    - [pls, 1.5, 0.07, 19la]
+    - [pls, 1.5, 0.1, 19la]
+  31: *static_weights
+  32:
+    - [equal, 1.5, 0.05, 19la]
+    - [aligned-only, 1.5, 0.05, 19la]
+
+# Table 4 uses an eight-dataset subset. All other tables use submit_inf.sh's list.
+eval_datasets:
+  4: [19la, 21la, 21df, 25df, itw, dfadd, librisevoc, sc]
