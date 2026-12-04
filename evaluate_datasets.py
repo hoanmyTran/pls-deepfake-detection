@@ -7,7 +7,6 @@ import pytorch_lightning as pl
 import yaml
 from data.lightning_data import PLSDataModule
 from main import load_config, load_model_weights, make_trainer
-from compute_eer_all_blocks import summarize
 
 
 def read_dataset_manifest(path):
@@ -33,6 +32,9 @@ def pick_datasets(manifest, requested=None, all_datasets=False):
 
 
 def run(cfg, definitions, selected, checkpoint, output_root, *, device_id=None, aggregate=True):
+    if aggregate:
+        from compute_eer_all_blocks import summarize
+
     if not checkpoint or not Path(checkpoint).is_file():
         raise FileNotFoundError(f'Checkpoint does not exist: {checkpoint}')
     if not selected:

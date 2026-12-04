@@ -11,7 +11,10 @@ class LightningPLS(pl.LightningModule):
         self.config = config
         cfg = config['model']
         self.model = model if model is not None else PLSClassifier(cfg['pretrained_model'])
-        self.criterion = ProgressiveLayerwiseLoss(cfg.get('max_power', 1.5), cfg.get('k_power', 0.05), cfg.get('class_weights', [0.1, 0.9]))
+        self.criterion = ProgressiveLayerwiseLoss(
+            cfg.get('max_power', 1.5), cfg.get('k_power', 0.05),
+            cfg.get('class_weights', [0.1, 0.9]), supervision=cfg.get('supervision', 'pls'),
+        )
         self.writer = None
 
     def forward(self, audio, return_all_layers=False):
