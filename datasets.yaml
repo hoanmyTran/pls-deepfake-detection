@@ -1,0 +1,52 @@
+# Add/remove entries freely. `protocol_path` must refer to a CSV with file_name,label.
+# Labels: spoof=0 and bonafide=1.  Use unique audio basenames inside each dataset.
+# Paths below are examples: replace them with local paths.
+datasets:
+  19la:
+    protocol_path: ./protocols_eval/19la_eval.csv
+    group: in_domain
+    enabled: false
+  21la:
+    protocol_path: ./protocols_eval/21la_eval.csv
+    group: in_domain
+    enabled: false
+  21df:
+    protocol_path: ./protocols_eval/21df_eval.csv
+    group: in_domain
+    enabled: true
+  librisevoc:
+    protocol_path: ./protocols_eval/librisevoc_eval.csv
+    group: vocoder
+    enabled: false
+  itw:
+    protocol_path: ./protocols_eval/itw_eval.csv
+    group: in_the_wild
+    enabled: true
+  for:
+    protocol_path: ./protocols_eval/for_eval.csv
+    group: in_the_wild
+    enabled: false
+  sc:
+    protocol_path: ./protocols_eval/sc_sdd_eval.csv
+    group: in_the_wild
+    enabled: false
+  dfadd:
+    protocol_path: ./protocols_eval/dfadd_eval.csv
+    group: diffusion_flow
+    enabled: false
+  diffssd:
+    protocol_path: ./protocols_eval/diffssd_eval.csv
+    group: diffusion_flow
+    enabled: false
+  mlaad_en:
+    protocol_path: ./protocols_eval/mlaad_en_eval.csv
+    group: other_ood
+    enabled: false
+  decro_en:
+    protocol_path: ./protocols_eval/decro_en_eval.csv
+    group: other_ood
+    enabled: false
+  25df:
+    protocol_path: ./protocols_eval/25df_eval.csv
+    group: other_ood
+    enabled: true

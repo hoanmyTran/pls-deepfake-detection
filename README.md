@@ -88,7 +88,7 @@ python main.py --config config.yaml
 
 ```bash
 python main.py --config config.yaml --eval \
-  --checkpoint results/pls_xlsr300m/epoch=...ckpt \
+  --checkpoint results/pls_xlsr300m/<ckpt> \
   --protocol_path protocols/21df.csv \
   --output_score_file scores/21df
 ```
@@ -99,10 +99,11 @@ Edit `datasets.yaml` to set `protocol_path` and `enabled` for each dataset, then
 
 ```bash
 python evaluate_datasets.py --config config.yaml \
-  --checkpoint results/pls_xlsr300m/epoch=...ckpt \
+  --checkpoint results/pls_xlsr300m/<ckpt> \
   --datasets 21df 25df itw \
   --output-root scores/pls_xlsr300m
 ```
+Please replace `<ckpt>` with the intended checkpoint, or `model_weights.pt`.
 
 Or run `CHECKPOINT=... bash run_all_evals.sh`. Each dataset gets its own output folder:
 
@@ -120,6 +121,46 @@ Each score file has `ID,Score,Label`; `Score` is the **two original logits**, `[
 ```bash
 python evaluate_eer_directory.py --score_dir scores/pls/
 ```
+
+## Submit jobs with Grid Engine
+
+Run from the repository root with `gid` set to your Grid Engine group. The
+model name selects `config_<model>.yaml`. Submit inference after training has
+finished.
+
+```bash
+bash scripts/submit.sh pls_xlsr300m
+bash scripts/submit_inf.sh pls_xlsr300m
+```
+
+Inference submits one job per benchmark. To select specific datasets, add
+their names after the model. Set `CHECKPOINT` to use a particular checkpoint.
+
+```bash
+bash scripts/submit_inf.sh pls_xlsr300m 19la 21df
+python evaluate_eer_directory.py --score_dir scores/pls_xlsr300m
+```
+
+For a paper result table, use its numbered launcher. Run inference after
+training finishes.
+
+```bash
+bash scripts/submit_table_03.sh
+bash scripts/submit_table_03.sh infer
+```
+
+Tables 1–4 and 8–32 have launchers. Tables 5–7 describe the study setup.
+The launchers read `scripts/paper_tables.yaml`, generate per-run configs
+under `results/paper-*/`, and use the best development checkpoint for inference.
+Configs use the paper's 15-epoch maximum and RawBoost algorithm 4, since the
+paper does not specify the algorithm ID. The existing evaluation protocols
+are used for all datasets, including those awaiting upload.
+
+Table 4 submits the standard and PLS runs from this repository. The external
+systems require their own code and weights. Table 8 expects
+`protocols/<corpus>_train.csv` and `protocols/<corpus>_dev.csv` for `19la`,
+`25df`, `sc`, and `speechfake`. Set `PAPER_OMNI_300M` and `PAPER_OMNI_1B`
+to Transformers-compatible encoders for the Omnilingual rows.
 
 ## Framework boundary: plug in and out
 

@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 import pytorch_lightning as pl
-from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
+from pytorch_lightning.callbacks import Callback, EarlyStopping, ModelCheckpoint
 import torch
 import yaml
 
@@ -31,6 +31,26 @@ def load_model_weights(model, checkpoint):
     model.load_state_dict(extract_model_state(payload), strict=True)
 
 
+class EpochProgress(Callback):
+    def on_validation_end(self, trainer, pl_module):
+        if trainer.sanity_checking or not trainer.is_global_zero:
+            return
+
+        completed = trainer.current_epoch + 1
+        total = trainer.max_epochs
+        width = 20
+        filled = min(width, completed * width // total)
+        bar = '#' * filled + '-' * (width - filled)
+
+        metrics = trainer.callback_metrics
+        values = ' '.join(
+            f'{name}={metrics[name].item():.5f}'
+            for name in ('val_loss', 'val_accuracy')
+            if name in metrics
+        )
+        print(f'Epoch {completed}/{total} [{bar}] {values}'.rstrip(), flush=True)
+
+
 def make_trainer(cfg, *, evaluation=False):
     compute = cfg['compute']
     options = dict(accelerator=compute.get('accelerator', 'auto'),
@@ -47,12 +67,12 @@ def make_trainer(cfg, *, evaluation=False):
         filename='epoch={epoch:02d}-val_loss={val_loss:.5f}-val_accuracy={val_accuracy:.4f}',
         auto_insert_metric_name=False, every_n_epochs=1, save_on_train_epoch_end=False,
     )
-    callbacks = [checkpoint]
+    callbacks = [checkpoint, EpochProgress()]
     es = training.get('early_stopping', {})
     if es.get('enabled', True):
         callbacks.append(EarlyStopping(monitor=es.get('es_monitor', 'val_loss'),
                                        mode=es.get('es_mode', 'min'), patience=es.get('patience', 3)))
-    return pl.Trainer(max_epochs=training['num_epochs'], callbacks=callbacks,
+    return pl.Trainer(max_epochs=training['num_epochs'], callbacks=callbacks, enable_progress_bar=False,
                       check_val_every_n_epoch=1, val_check_interval=1.0, **options)
 
 
@@ -81,6 +101,7 @@ def run(cfg, *, evaluate=False, checkpoint=None):
         dest.parent.mkdir(parents=True, exist_ok=True)
         torch.save(model.model.state_dict(), dest)
         print(f'Exported plain PyTorch model weights: {dest}')
+        return trainer.checkpoint_callback.best_model_path
 
 
 def main():
@@ -91,6 +112,8 @@ def main():
     parser.add_argument('--protocol_path')
     parser.add_argument('--output_score_file')
     parser.add_argument('--device', type=int, nargs='+')
+    parser.add_argument('--best-checkpoint-file', type=Path,
+                        help='Write the selected checkpoint path after training')
     args = parser.parse_args()
     cfg = load_config(args.config)
     if args.protocol_path:
@@ -99,8 +122,14 @@ def main():
         cfg['evaluation']['output_score_file'] = args.output_score_file
     if args.device is not None:
         cfg['compute']['device'] = args.device
-    run(cfg, evaluate=args.eval or cfg['evaluation'].get('eval', False),
-        checkpoint=args.checkpoint or cfg['model'].get('checkpoint'))
+    evaluate = args.eval or cfg['evaluation'].get('eval', False)
+    if evaluate and args.best_checkpoint_file:
+        parser.error('--best-checkpoint-file requires training')
+    best = run(cfg, evaluate=evaluate, checkpoint=args.checkpoint or cfg['model'].get('checkpoint'))
+    if args.best_checkpoint_file and best is not None:
+        if not best:
+            parser.error('Training did not produce a selected checkpoint')
+        args.best_checkpoint_file.write_text(str(Path(best).resolve()) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
