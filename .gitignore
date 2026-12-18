@@ -24,5 +24,6 @@ lightning_logs
 protocols
 protocols_eval
 results
+/result_hg/
 scores
 scripts/log*

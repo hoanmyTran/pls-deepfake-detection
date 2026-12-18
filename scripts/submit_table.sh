@@ -3,10 +3,10 @@ set -e
 
 table=$1
 stage=${2:-train}
-walltime=${3:-12:00:00}
 case "$stage" in
-    train|infer) ;;
-    *) echo "Usage: submit_table_NN.sh [train [HH:MM:SS] | infer]" >&2; exit 2 ;;
+    train) walltime=${3:-12:00:00} ;;
+    infer) walltime=${3:-${INFER_WALLTIME:-6:00:00}} ;;
+    *) echo "Usage: submit_table.sh TABLE [train|infer] [HH:MM:SS]" >&2; exit 2 ;;
 esac
 
 runs=$(conda run -n PLS python scripts/paper_tables.py "$table" "$stage")
@@ -20,6 +20,6 @@ while read -r tag datasets; do
         bash scripts/submit.sh "$tag" "$walltime"
     else
         read -r -a selected <<< "$datasets"
-        bash scripts/submit_inf.sh "$tag" "${selected[@]}"
+        INFER_WALLTIME="$walltime" bash scripts/submit_inf.sh "$tag" "${selected[@]}"
     fi
 done <<< "$runs"

@@ -133,8 +133,11 @@ bash scripts/submit.sh pls_xlsr300m
 bash scripts/submit_inf.sh pls_xlsr300m
 ```
 
-Inference submits one job per benchmark. To select specific datasets, add
-their names after the model. Set `CHECKPOINT` to use a particular checkpoint.
+Inference submits separate jobs for `21df` and `25df`, and one job for all
+other requested datasets that still need scores. The grouped job uses
+`scripts/log_inf_<model>_other` and its `_err` companion. To select specific
+datasets, add their names after the model. Set `CHECKPOINT` to use a particular
+checkpoint.
 
 ```bash
 bash scripts/submit_inf.sh pls_xlsr300m 19la 21df
@@ -161,6 +164,22 @@ systems require their own code and weights. Table 8 expects
 `protocols/<corpus>_train.csv` and `protocols/<corpus>_dev.csv` for `19la`,
 `25df`, `sc`, and `speechfake`. Set `PAPER_OMNI_300M` and `PAPER_OMNI_1B`
 to Transformers-compatible encoders for the Omnilingual rows.
+
+### Upload paper checkpoints to Hugging Face
+
+Stage the complete runs locally, then upload the contents of `result_hg/` to
+the root of the model repository. The upload requires `huggingface_hub`.
+Authenticate with `hf auth login` using a token with write access.
+
+```bash
+python3 scripts/stage_checkpoints.py
+bash scripts/upload_paper_checkpoints.sh OWNER/REPO
+bash scripts/upload_paper_checkpoints.sh OWNER/REPO --upload
+```
+
+The command previews the source and destination by default. Pass `--upload`
+to transfer the files. The Bash and Python entry points accept the same arguments.
+Run folders retain their relative paths. New repositories are private.
 
 ## Framework boundary: plug in and out
 
